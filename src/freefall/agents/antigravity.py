@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Any
 
 from .. import __version__
+from ..app_notes import _while_shared
 from ..providers.base import ProviderError
 from ..providers.chatgpt import ProcessTransport, Transport, child_env
 from ..redact import error_text
@@ -517,7 +518,7 @@ def install_in_app(path: Path | None = None, *, port: int | None = None) -> Path
         tmp.write_text(json.dumps(app_config(existing, port=port), indent=2) + "\n", encoding="utf-8")
         if existing is not None:
             shutil.copymode(real, tmp)
-        os.replace(tmp, real)
+        _while_shared(lambda: os.replace(tmp, real))
     finally:
         tmp.unlink(missing_ok=True)
     return path
