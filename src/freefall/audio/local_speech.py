@@ -253,9 +253,18 @@ def runtime_available() -> bool:
         return False
 
 
+def install_command(spec: str) -> str:
+    """The command that downloads a model, as it can be typed on this computer."""
+    # On Windows Setup puts Freefall into .venv, so `freefall` is not on PATH.
+    program = r".venv\Scripts\python.exe -m freefall.cli" if sys.platform == "win32" else "freefall"
+    return f"{program} speech-model install {spec}"
+
+
 def problem(spec: str) -> str | None:
     """Why this model cannot run now and what to do about it, or None."""
-    fix = f"Download it in Settings > Voice, or run: freefall speech-model install {spec}"
+    fix = f"Download it in Settings > Voice, or run: {install_command(spec)}"
+    if sys.platform == "win32":  # the Windows panel has no such settings page
+        fix = f"To download it, run this in the Freefall folder: {install_command(spec)}"
     if not python_supported():
         return UNSUPPORTED
     if not runtime_available():
@@ -535,7 +544,7 @@ def _gpu_wanted(spec: str, device: str) -> tuple[str, bool]:
     if not gpu.ready():
         return (_on_cpu("its parts are not installed; run Setup.cmd again") if device == "gpu" else ""), False
     if not installed(part):
-        return _on_cpu(f"its model is missing; run: freefall speech-model install {part}"), False
+        return _on_cpu(f"its model is missing; run: {install_command(part)}"), False
     return "", True
 
 

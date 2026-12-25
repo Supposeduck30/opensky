@@ -23,6 +23,6 @@ def missing(cfg: Config) -> list[dict]:
         items.append({"name": "Codex", "ok": found, "text": "" if found else text})
     if local_speech.is_local(cfg.stt):
         found = local_speech.installed(cfg.stt)
-        text = f"Typing works without it. To talk: freefall speech-model install {cfg.stt}"
+        text = f"Typing works without it. To talk: {local_speech.install_command(cfg.stt)}"
         items.append({"name": "Speech", "ok": found, "text": "" if found else text})
     return items
