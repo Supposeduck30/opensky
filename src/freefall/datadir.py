@@ -170,7 +170,8 @@ def report(data_dir: str | Path) -> list[str]:
     """The lines `freefall doctor` prints for the data folder."""
     folder = Path(data_dir).expanduser()
     privacy, why = _privacy(folder)
-    lines = [f"\nData folder: {folder} ({privacy}, {_writable(folder)}; {why})"]
+    state = privacy if privacy == "missing" else f"{privacy}, {_writable(folder)}"
+    lines = [f"\nData folder: {folder} ({state}; {why})"]
     items = stores(folder)
     if not items:
         lines.append("  nothing stored yet")
