@@ -11,11 +11,12 @@ from macOS 14 and may be declined for a process that is not an app with a
 main run loop (the CLI), so when the target is not read back in front the
 app is opened by its bundle id (`/usr/bin/open -b`) and read back again.
 
-macOS only. The frontmost app is read from LaunchServices (`lsappinfo`),
+On macOS the frontmost app is read from LaunchServices (`lsappinfo`),
 which is always current: NSWorkspace's frontmostApplication is refreshed on
-the main run loop, which the CLI does not run, so it can be stale. Other
+the main run loop, which the CLI does not run, so it can be stale. On Windows
+it is the process that owns the foreground window (`WinFrontApp`). Other
 platforms have no reader (`make_front_app` returns None): no target is
-recorded and keyboard lines go to whichever app has focus, as before.
+recorded and keyboard lines go to whichever app has focus.
 """
 
 from __future__ import annotations
@@ -113,6 +114,50 @@ class MacFrontApp:
         return done.returncode == 0
 
 
+class WinFrontApp:
+    """The ids are process ids, except for Store apps: all their windows
+    belong to ApplicationFrameHost, so each is its window handle, negated.
+    A "bundle id" is the program's file name, lower case."""
+
+    HOST = "applicationframehost"
+
+    @staticmethod
+    def _window(pid: int) -> int:
+        from ..desk import win
+
+        if pid < 0:
+            return -pid
+        return next((hwnd for hwnd, _, title in win.visible_windows(pid) if title), 0)
+
+    def front_pid(self) -> int | None:
+        from ..desk import win
+
+        hwnd = win.foreground()
+        pid = win.window_pid(hwnd)
+        if not pid:
+            return None
+        return -hwnd if (win.app_name(hwnd) or "").lower() == self.HOST else pid
+
+    def activate(self, pid: int) -> bool:
+        from ..desk import win
+
+        return win.bring_forward(self._window(pid))
+
+    def open_app(self, pid: int) -> bool:
+        return False  # starting the program again could open a second window
+
+    def app_name(self, pid: int) -> str | None:
+        from ..desk import win
+
+        name = win.app_name(self._window(pid)) or ""
+        name = "".join(ch for ch in name if ch.isprintable())[:60].strip()
+        return name or None
+
+    def bundle_id(self, pid: int) -> str | None:
+        name = self.app_name(pid)
+        return f"{name.lower()}.exe" if name else None
+
+
 def bring_to_front(
     front: FrontApp,
     pid: int,
@@ -142,4 +187,6 @@ def bring_to_front(
 
 
 def make_front_app() -> FrontApp | None:
+    if sys.platform == "win32":
+        return WinFrontApp()
     return MacFrontApp() if sys.platform == "darwin" else None

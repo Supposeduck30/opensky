@@ -134,6 +134,13 @@ ADOPT_NEVER = frozenset(
         "com.apple.coreservices.uiagent",
         "com.apple.usernotificationcenter",
         "com.apple.localauthentication.uiagent",
+        # Windows (act/focus.py names a program by its file): elevation,
+        # password and lock screens, SmartScreen.
+        "consent.exe",
+        "credentialuibroker.exe",
+        "logonui.exe",
+        "lockapp.exe",
+        "smartscreen.exe",
     }
 )
 RETARGET_POLL_S = 0.05
