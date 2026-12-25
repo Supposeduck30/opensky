@@ -1686,7 +1686,11 @@ def cmd_plans(args) -> int:
     cfg = _config_from_args(args)
     store = PlanMemory.in_data_dir(cfg.data_dir)
     if args.clear:
-        print(f"forgot {store.forget()} remembered tasks")
+        forgotten = store.forget()
+        if store.path is not None and PlanMemory(store.path).plans:  # the save failed
+            print(f"error: could not rewrite {store.path}; the remembered tasks are still there", file=sys.stderr)
+            return 1
+        print(f"forgot {forgotten} remembered tasks")
         return 0
     if not store.plans:
         print("no remembered tasks yet: a task is kept when it finishes and can be repeated safely")
