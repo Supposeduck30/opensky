@@ -15,7 +15,7 @@ from mcp.types import ImageContent, TextContent
 from starlette.responses import Response
 from pydantic import BaseModel, Field
 
-from ..config import load_config
+from ..config import control_port, load_config
 from ..server import Session, socket_path
 
 Mode = Literal["dry-run", "background", "drive", "guide"]
@@ -78,7 +78,7 @@ class Bridge:
         return reader, writer, token
 
     async def call(self, op, **args):
-        path = socket_path(int(os.getenv("FREEFALL_PORT", "8765")))
+        path = socket_path(control_port())
         conn = None
         if sys.platform == "win32":
             conn = await self._open_windows(path)

@@ -509,6 +509,18 @@ class ConfigError(ValueError):
     """A config file could not be opened or parsed."""
 
 
+def control_port() -> int:
+    """FREEFALL_PORT, the port of the brain `freefall mcp` talks to."""
+    raw = os.environ.get("FREEFALL_PORT") or "8765"
+    try:
+        port = int(raw)
+    except ValueError:
+        port = 0
+    if not 1 <= port <= 65535:
+        raise ConfigError(f"FREEFALL_PORT must be a port number from 1 to 65535, got {raw!r}")
+    return port
+
+
 def _untrusted(data: dict[str, Any]) -> dict[str, Any]:
     """Drop keys a working-directory config may not set, and say which."""
     dropped = [k for k in data if str(k).replace("-", "_") in CWD_CONFIG_UNTRUSTED]

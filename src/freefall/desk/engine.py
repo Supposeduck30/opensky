@@ -33,7 +33,7 @@ from ..brain.steps import StepRun, run_with_agent, see, sendable
 from ..capture.ring import FrameRing
 from ..clock import ActionTiming, SessionClock
 from ..commands import MUTATING, POINTER, Command, command_element, element_name, parse_line, quote
-from ..config import Config
+from ..config import Config, control_port
 from ..elements import SECURE_ROLES, ElementTable, parse_table
 from ..providers.base import Message
 from ..redact import error_text
@@ -549,7 +549,7 @@ class Engine:
         self._ready_brain: DeskBrain | None = None  # set up for the step that waits
         self._setting_up: asyncio.Task | None = None
         self.agent_run: StepRun | None = None  # a task Antigravity is doing through `freefall mcp`
-        self.port = int(os.environ.get("FREEFALL_PORT") or 8765)
+        self.port = control_port()
         self._control: Any = None  # where `freefall mcp` reaches this engine
         # Set by the panel: move out of the way of this screen point.
         self.make_room: Callable[[float, float], None] | None = None
