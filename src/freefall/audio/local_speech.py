@@ -33,6 +33,8 @@ from typing import Callable, Iterable
 
 import httpx
 
+from ..app_notes import _while_shared
+
 from . import gpu
 
 RATE = 16_000
@@ -320,7 +322,7 @@ def install(
                             progress(min(1.0, (done + got) / total))
                     if digest.hexdigest() != sha:
                         return False
-                    part.replace(target)
+                    _while_shared(lambda: part.replace(target))  # a virus scanner may hold it
                     return True
                 finally:
                     part.unlink(missing_ok=True)
