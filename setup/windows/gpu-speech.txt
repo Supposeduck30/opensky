@@ -1,0 +1,18 @@
+# Speech on an NVIDIA graphics card (setup/windows/gpu_speech.py), about 1.8 GB
+# to download. The same ONNX Runtime version as the local-stt extra, in the
+# build for CUDA 12, which every driver for an RTX 40 card runs; the NVIDIA
+# libraries are the CUDA 12.8 set PyTorch 2.9 pins. They are NVIDIA's own, under
+# NVIDIA's license: fetched from PyPI by the user's pip, never part of Freefall.
+onnxruntime-gpu==1.23.2 \
+    --hash=sha256:fe925a84b00e291e0ad3fac29bfd8f8e06112abc760cdc82cb711b4f3935bd95 \
+    --hash=sha256:7f1b3f49e5e126b99e23ec86b4203db41c2a911f6165f7624f2bc8267aaca767
+nvidia-cublas-cu12==12.8.4.1 \
+    --hash=sha256:47e9b82132fa8d2b4944e708049229601448aaad7e6f296f630f2d1a32de35af
+nvidia-cuda-nvrtc-cu12==12.8.93 \
+    --hash=sha256:7a4b6b2904850fe78e0bd179c4b655c404d4bb799ef03ddc60804247099ae909
+nvidia-cuda-runtime-cu12==12.8.90 \
+    --hash=sha256:c0c6027f01505bfed6c3b21ec546f69c687689aad5f1a377554bc6ca4aa993a8
+nvidia-cudnn-cu12==9.10.2.21 \
+    --hash=sha256:c6288de7d63e6cf62988f0923f96dc339cea362decb1bf5b3141883392a7d65e
+nvidia-cufft-cu12==11.3.3.83 \
+    --hash=sha256:7a64a98ef2a7c47f905aaf8931b69a3a43f27c55530c698bb2ed7c75c0b42cb7

@@ -1,0 +1,27 @@
+# Freefall on Windows. Restart Freefall after a change.
+
+# Who plans: GPT-6.1 Terra, on your ChatGPT plan, through the Codex program.
+provider = "chatgpt:gpt-6.1-terra"
+# Or Gemini 4 Hydrogen, on your Google plan, through your own Antigravity
+# (put a # before the line above and take it away here):
+# provider = "antigravity:"
+
+# Risky steps are judged on this computer (word and control rules). With an
+# OpenAI API key you can use a model for it instead: decider = "openai:gpt-6-luna"
+decider = "local"
+# Speech becomes text on this computer. Needs: freefall speech-model install parakeet:v3
+stt = "parakeet:v3"
+capture_backend = "auto" # how it takes pictures of the screen; "mss" is slower but works everywhere
+stt_device = "auto"      # the graphics card when Setup added it and it is faster; or "gpu", "cpu"
+
+# A task ends by itself after this many model calls or seconds.
+max_turns = 25
+max_seconds = 600
+
+# What makes it fast.
+plan_ahead = true        # one model call for many screens
+remember_plans = true    # a task that worked starts at once next time
+guess_first = true       # sends your words so far and the screen before you finish, to start sooner; one or two short extra model calls (ChatGPT only)
+check_done = true        # one extra look at the screen after a planned task, before it counts as done
+codex_effort = "low"     # how long Terra thinks first
+codex_speed = "standard" # Codex's Fast mode is off; "fast" answers sooner but uses up your ChatGPT plan faster

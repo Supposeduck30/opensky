@@ -1,0 +1,19 @@
+# Freefall on a Mac, planned by your ChatGPT plan through the Codex CLI.
+# The app's own choice in Settings > Models decides the company; this line
+# decides which of that company's models. "chatgpt:default" lets Codex choose.
+provider = "chatgpt:gpt-6.1-terra"
+# Risky steps are judged on this computer (word and control rules). With an
+# OpenAI API key you can use a model for it instead: decider = "openai:gpt-6-luna"
+decider = "local"
+# Speech becomes text on this computer. Needs: freefall speech-model install parakeet:v3
+stt = "parakeet:v3"
+
+max_turns = 25
+max_seconds = 600
+
+# What makes it fast.
+plan_ahead = true       # one cloud call for many screens
+remember_plans = true   # a task that worked starts at once next time
+guess_first = true      # your words so far and the screen go to the model while you still talk
+codex_effort = "low"    # think a little, answer soon
+codex_speed = "standard" # "fast" answers sooner but uses your plan 2 to 2.5 times as quickly
