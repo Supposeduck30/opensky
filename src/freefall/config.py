@@ -351,7 +351,7 @@ class Config:
     # ---- secrets (never stored, read from env at call time) ----
     def api_key(self, vendor: str) -> str | None:
         for name in self.key_envs.get(vendor, []):
-            value = os.environ.get(name)
+            value = os.environ.get(name, "").strip()  # cmd's `set X=key ` keeps the space
             if value:
                 return value
         return None
@@ -359,7 +359,7 @@ class Config:
     def api_key_source(self, vendor: str) -> str | None:
         """Name of the env var that supplies the key (never the value)."""
         for name in self.key_envs.get(vendor, []):
-            if os.environ.get(name):
+            if os.environ.get(name, "").strip():
                 return name
         return None
 
