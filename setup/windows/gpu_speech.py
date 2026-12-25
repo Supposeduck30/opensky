@@ -12,6 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from freefall.app_notes import _while_shared
 from freefall.audio import gpu, local_speech
 
 LIST = Path(__file__).with_name("gpu-speech.txt")
@@ -44,7 +45,7 @@ def add_parts(run=subprocess.run) -> str | None:
         if target.exists():
             (target / gpu.READY).unlink(missing_ok=True)  # half removed must not count as there
             shutil.rmtree(target)
-        fresh.rename(target)
+        _while_shared(lambda: fresh.rename(target))  # a virus scanner may hold a file
         return None
     except (OSError, subprocess.SubprocessError) as exc:
         return str(exc)
