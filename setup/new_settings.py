@@ -11,7 +11,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from freefall.config import ConfigError, load_config
+from freefall.config import ConfigError, decode_settings, load_config
 
 SETTING = re.compile(r'^(\w+)\s*=\s*("[^"]*"|\S+)\s*(?:#\s*(.*))?$')
 
@@ -34,7 +34,7 @@ def described(text: str) -> dict[str, str]:
 def report(theirs: Path, ours: Path) -> list[str]:
     try:
         now = load_config(theirs)
-        have = tomllib.loads(theirs.read_bytes().decode("utf-8-sig"))
+        have = tomllib.loads(decode_settings(theirs.read_bytes()))
     except (ConfigError, OSError, ValueError) as exc:
         return [f"Freefall cannot read it: {exc}", "Correct that line, or rename the file and run Setup again."]
     text = ours.read_text("utf-8")

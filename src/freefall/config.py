@@ -509,6 +509,13 @@ class ConfigError(ValueError):
     """A config file could not be opened or parsed."""
 
 
+def decode_settings(raw: bytes) -> str:
+    """A settings file's text. Windows PowerShell 5.1 writes UTF-16 by default,
+    and UTF-8 with a BOM when asked for UTF8."""
+    utf16 = raw[:2] in (b"\xff\xfe", b"\xfe\xff")
+    return raw.decode("utf-16" if utf16 else "utf-8-sig")
+
+
 def _untrusted(data: dict[str, Any]) -> dict[str, Any]:
     """Drop keys a working-directory config may not set, and say which."""
     dropped = [k for k in data if str(k).replace("-", "_") in CWD_CONFIG_UNTRUSTED]
@@ -604,7 +611,7 @@ def load_config(
             raise ConfigError(f"cannot read config {p}: larger than {MAX_CONFIG_BYTES} bytes")
         try:
             # Windows PowerShell 5.1 writes a leading BOM with -Encoding UTF8.
-            data = tomllib.loads(p.read_bytes().decode("utf-8-sig"))
+            data = tomllib.loads(decode_settings(p.read_bytes()))
             if path is None and p == CWD_CONFIG:
                 data = _only_adds_exclusions(cfg, _untrusted(data))
             named |= _apply(cfg, data)
