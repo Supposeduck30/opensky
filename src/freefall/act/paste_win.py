@@ -54,7 +54,7 @@ KEEP_OUT = frozenset(
     "screenconnect.windowsclient logmein wfica32 cdviewer selfservice vmware-view vmware-remotemks horizon-client vmware "
     "vmplayer vmconnect virtualbox virtualboxvm qemu-system-x86_64 moonlight "
     # password managers and Windows' own password window
-    "keepass keepassxc 1password bitwarden dashlane lastpass protonpass enpass nordpass roboform credentialuibroker "
+    "keepass keepassxc keeperpasswordmanager pwsafe 1password bitwarden dashlane lastpass protonpass enpass nordpass roboform credentialuibroker "
     "consent".split()
 )
 KEEP_OUT_CLASSES = frozenset(
