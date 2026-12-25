@@ -640,6 +640,8 @@ def match(
         chord = re.sub(r"^(the\s+)", "", rest, flags=re.I)
         chord = re.sub(r"\s(key|keys)$", "", chord, flags=re.I).strip()
         words = chord.replace("+", " ").split()
+        # "control plus c": said between two keys, "plus" only joins them.
+        words = [w for i, w in enumerate(words) if not (w.lower() == "plus" and 0 < i < len(words) - 1)]
         if not words or len(words) > 5:
             return None
         keys = parse_combo("+".join(words))
