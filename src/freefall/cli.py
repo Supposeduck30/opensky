@@ -1954,6 +1954,13 @@ def cmd_serve(args):
                 file=sys.stderr,
             )
             return 2
+        if sys.platform == "win32" and getattr(exc, "winerror", None) == 10013:  # WSAEACCES
+            print(
+                f"error: Windows will not let anything listen on port {args.port}; it may be reserved "
+                "(see: netsh int ipv4 show excludedportrange protocol=tcp). Pass another --port.",
+                file=sys.stderr,
+            )
+            return 2
         if isinstance(exc, socket.gaierror):
             print(f"error: cannot listen on {args.host}:{args.port}: {exc.strerror or exc}", file=sys.stderr)
             return 2
