@@ -516,7 +516,9 @@ def download(
             raise UpdateError(
                 "The download does not match the signed manifest (SHA-256), so it was refused and deleted."
             )
-        os.replace(part, final)
+        from .app_notes import _while_shared
+
+        _while_shared(lambda: os.replace(part, final))  # a virus scanner may hold either one
         ok = True
     finally:
         if fd >= 0:
