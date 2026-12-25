@@ -140,14 +140,29 @@ class PlanMemory:
         self.path = Path(path).expanduser() if path else None
         self._plans: list[Plan] | None = None
         self._starts: dict[str, list[str]] | None = None
+        self._seen: dict[str, tuple[int, int] | None] = {}  # file name -> its state when read or written
 
     @classmethod
     def in_data_dir(cls, data_dir: str | Path) -> PlanMemory:
         return _STORES.setdefault(str(Path(data_dir).expanduser() / FILE_NAME), cls(Path(data_dir) / FILE_NAME))
 
+    def _state(self, name: str) -> tuple[int, int] | None:
+        try:
+            st = self.path.with_name(name).stat() if self.path else None
+        except OSError:
+            return None
+        return (st.st_mtime_ns, st.st_size) if st else None
+
+    def _changed(self, name: str) -> bool:
+        """Another process wrote or removed the file since we last saw it."""
+        now = self._state(name)
+        changed = now != self._seen.get(name)
+        self._seen[name] = now
+        return changed
+
     @property
     def plans(self) -> list[Plan]:
-        if self._plans is None:
+        if self.path is not None and self._changed(self.path.name) or self._plans is None:
             self._plans = self._load()
         return self._plans
 
@@ -189,6 +204,7 @@ class PlanMemory:
                 with os.fdopen(fd, "w", encoding="utf-8") as fh:
                     json.dump(data, fh, indent=1, ensure_ascii=False)
                 os.replace(tmp, self.path.with_name(name))
+                self._seen[name] = self._state(name)  # our own write
             except BaseException:
                 os.unlink(tmp)
                 raise
@@ -237,7 +253,7 @@ class PlanMemory:
 
     @property
     def starts(self) -> dict[str, list[str]]:
-        if self._starts is None:
+        if self.path is not None and self._changed(STARTS_NAME) or self._starts is None:
             try:
                 data = json.loads(self.path.with_name(STARTS_NAME).read_text(encoding="utf-8")) if self.path else {}
             except (OSError, ValueError):
@@ -263,7 +279,7 @@ class PlanMemory:
     def forget(self, plan: Plan | None = None) -> int:
         """Drop one plan, or all of them."""
         before = len(self.plans)
-        self._plans = [] if plan is None else [p for p in self.plans if p is not plan]
+        self._plans = [] if plan is None else [p for p in self.plans if (p.pattern, p.app) != (plan.pattern, plan.app)]
         self._save()
         if plan is None:
             self._starts = {}
